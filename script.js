@@ -55,8 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 5. [BARU - FITUR DETAIL] Sinkronisasi otomatis badge peran, dokumentasi, & level di kartu luar
     initCardBadges();
 
-    // 6. [BARU] Cincin & titik biru mengikuti kursor di seluruh web
-    initCursorRing();
+    // // 6. [BARU] Cincin & titik biru mengikuti kursor di seluruh web
+    // initCursorRing();
 });
 
 /* =========================================================================
@@ -782,8 +782,8 @@ function initCursorGradientTrail() {
     window.addEventListener('blur', hideTrail);
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCursorGradientTrail);
-} else {
-    initCursorGradientTrail();
-}
+// if (document.readyState === 'loading') {
+//     document.addEventListener('DOMContentLoaded', initCursorGradientTrail);
+// } else {
+//     initCursorGradientTrail();
+// }
