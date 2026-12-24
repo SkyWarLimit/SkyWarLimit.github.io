@@ -15,20 +15,45 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. Logika Mobile Menu
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+    const mobileMenuIcon = mobileMenuBtn.querySelector('i'); // [BARU] Referensi ikon hamburger
+
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        // [BARU] Animasi putar tombol & ubah ikon bars <-> xmark
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenuBtn.classList.toggle('is-active', isOpen);
+        if (mobileMenuIcon) {
+            mobileMenuIcon.classList.toggle('fa-bars', !isOpen);
+            mobileMenuIcon.classList.toggle('fa-xmark', isOpen);
+        }
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        // [BARU] Reset animasi ikon menu saat salah satu link diklik
+        mobileMenuBtn.classList.remove('is-active');
+        if (mobileMenuIcon) {
+            mobileMenuIcon.classList.add('fa-bars');
+            mobileMenuIcon.classList.remove('fa-xmark');
+        }
+    }));
 
     // 3. Efek Navbar
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            navbar.classList.add('shadow-lg', 'bg-opacity-95', 'backdrop-blur-sm');
+            navbar.classList.add('shadow-lg', 'bg-opacity-95', 'backdrop-blur-sm', 'navbar-scrolled'); // [DIUBAH] Tambah class .navbar-scrolled
             navbar.classList.remove('shadow-md');
         } else {
-            navbar.classList.remove('shadow-lg', 'bg-opacity-95', 'backdrop-blur-sm');
+            navbar.classList.remove('shadow-lg', 'bg-opacity-95', 'backdrop-blur-sm', 'navbar-scrolled'); // [DIUBAH]
             navbar.classList.add('shadow-md');
         }
     });
+
+    // 4. [BARU] Inisialisasi Animasi Interaktif Semua Tombol
+    initInteractiveButtons();
+
+    // 5. [BARU - FITUR DETAIL] Sinkronisasi otomatis badge peran, dokumentasi, & level di kartu luar
+    initCardBadges();
 });
 
 /* =========================================================================
@@ -122,7 +147,8 @@ function renderRoleTabs(roles) {
     expRoleTabsContainer.innerHTML = '';
     roles.forEach((role, index) => {
         const btn = document.createElement('button');
-        btn.className = 'role-tab-btn px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 text-gray-500 border-gray-300 hover:border-brand hover:text-brand bg-white';
+        // [DIUBAH] Menambahkan .btn-interactive & warna biru harmonis untuk tab peran
+        btn.className = 'role-tab-btn btn-interactive px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-300 text-blue-700 border-blue-200 hover:border-blue-500 hover:text-blue-800 bg-white';
         btn.innerHTML = role.title;
         btn.onclick = () => selectRole(index);
         expRoleTabsContainer.appendChild(btn);
@@ -136,11 +162,12 @@ function selectRole(roleIndex) {
     const allBtns = document.querySelectorAll('.role-tab-btn');
     allBtns.forEach((btn, idx) => {
         if (idx === roleIndex) {
-            btn.classList.remove('text-gray-500', 'border-gray-300', 'bg-white');
-            btn.classList.add('bg-brandLight', 'text-brand', 'border-brand');
+            // [DIUBAH] Tab aktif menggunakan gradasi biru (.role-tab-active)
+            btn.classList.remove('text-blue-700', 'border-blue-200', 'bg-white');
+            btn.classList.add('role-tab-active');
         } else {
-            btn.classList.remove('bg-brandLight', 'text-brand', 'border-brand');
-            btn.classList.add('text-gray-500', 'border-gray-300', 'bg-white');
+            btn.classList.remove('role-tab-active');
+            btn.classList.add('text-blue-700', 'border-blue-200', 'bg-white');
         }
     });
 
@@ -160,6 +187,11 @@ function selectRole(roleIndex) {
             expModalImages.appendChild(placeholderBox);
         }
     }
+
+    // [BARU] Memicu ulang animasi fade-in konten saat berpindah tab peran
+    expRoleContentArea.classList.remove('tab-content-enter');
+    void expRoleContentArea.offsetWidth;
+    expRoleContentArea.classList.add('tab-content-enter');
 }
 
 function closeExperienceModal() {
@@ -238,17 +270,18 @@ function openSkillModal(id) {
     // Set Level dengan gradasi warna Badge yang berbeda-beda
     skillModalLevel.innerHTML = data.level;
     
-    let badgeColor = 'bg-gray-800'; // Warna default (gelap)
+    // [DIUBAH] Variasi warna badge level diubah menjadi gradasi biru bertingkat
+    let badgeColor = 'bg-gradient-to-r from-slate-700 to-blue-800'; // Warna default
     const currentLevel = data.level.toLowerCase();
 
     if (currentLevel === 'beginner') {
-        badgeColor = 'bg-emerald-500'; // Hijau
+        badgeColor = 'bg-gradient-to-r from-sky-400 to-cyan-400'; // Biru muda / Sky-Cyan
     } else if (currentLevel === 'intermediate') {
-        badgeColor = 'bg-blue-500'; // Biru
+        badgeColor = 'bg-gradient-to-r from-blue-500 to-sky-500'; // Biru utama / Azure
     } else if (currentLevel === 'advanced') {
-        badgeColor = 'bg-brand'; // Ungu (Warna Tema Portofoliomu)
+        badgeColor = 'bg-gradient-to-r from-blue-700 to-indigo-600'; // Royal Blue dalam
     } else if (currentLevel === 'pro') {
-        badgeColor = 'bg-rose-500'; // Merah muda kemerahan
+        badgeColor = 'bg-gradient-to-r from-blue-900 via-blue-700 to-cyan-500'; // Navy ke Cyan
     }
 
     skillModalLevel.className = `inline-block px-4 py-1.5 ${badgeColor} text-white rounded-full text-xs font-bold tracking-widest uppercase mb-4 shadow-sm`;
@@ -301,3 +334,152 @@ function closeSkillModal() {
 skillModal.addEventListener('click', function(event) {
     if (event.target === skillModal) closeSkillModal();
 });
+
+
+/* =========================================================================
+   BAGIAN 3: [BARU] LOGIKA ANIMASI INTERAKTIF SEMUA TOMBOL
+   ========================================================================= */
+
+function initInteractiveButtons() {
+    const rippleSelector = 'button, .btn-interactive, .btn-social-interactive, .btn-close-interactive, .btn-icon-interactive, .nav-link-btn, .mobile-nav-btn, .role-tab-btn, .card-shadow.cursor-pointer';
+    const spotlightSelector = '.btn-interactive, .card-shadow';
+    const magneticSelector = '.btn-gradient-primary, .btn-social-interactive, .btn-close-interactive';
+
+    // 1. Efek Ripple (Riak Air) saat diklik — menggunakan Event Delegation agar tombol tab dinamis otomatis aktif
+    document.addEventListener('click', (e) => {
+        const target = e.target.closest(rippleSelector);
+        if (!target) return;
+
+        const oldRipple = target.querySelector('.ripple-effect');
+        if (oldRipple) oldRipple.remove();
+
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.4;
+        const ripple = document.createElement('span');
+
+        // Fallback posisi tengah jika tombol diaktifkan lewat keyboard (Enter/Space)
+        const x = (e.clientX === 0 && e.clientY === 0) ? rect.width / 2 : e.clientX - rect.left;
+        const y = (e.clientX === 0 && e.clientY === 0) ? rect.height / 2 : e.clientY - rect.top;
+
+        ripple.className = 'ripple-effect';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x - size / 2}px`;
+        ripple.style.top = `${y - size / 2}px`;
+
+        // Gunakan riak berwarna biru lembut pada tombol/kartu berlatar terang
+        if (target.classList.contains('card-shadow') || (target.classList.contains('role-tab-btn') && !target.classList.contains('role-tab-active')) || target.classList.contains('btn-close-interactive')) {
+            ripple.classList.add('ripple-blue');
+        }
+
+        target.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    // 2. Efek Spotlight Glow & Magnetik Halus mengikuti posisi kursor
+    document.addEventListener('pointermove', (e) => {
+        const spotTarget = e.target.closest(spotlightSelector);
+        if (spotTarget) {
+            const rect = spotTarget.getBoundingClientRect();
+            spotTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            spotTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        }
+
+        const magTarget = e.target.closest(magneticSelector);
+        if (magTarget) {
+            const rect = magTarget.getBoundingClientRect();
+            const relX = e.clientX - (rect.left + rect.width / 2);
+            const relY = e.clientY - (rect.top + rect.height / 2);
+            const maxShift = magTarget.classList.contains('btn-gradient-primary') ? 6 : 5;
+            const moveX = (relX / (rect.width / 2)) * maxShift;
+            const moveY = (relY / (rect.height / 2)) * maxShift;
+            magTarget.style.setProperty('--mag-x', `${moveX.toFixed(1)}px`);
+            magTarget.style.setProperty('--mag-y', `${moveY.toFixed(1)}px`);
+        }
+    });
+
+    // 3. Kembalikan posisi tombol magnetik ke tengah saat kursor keluar
+    document.addEventListener('pointerout', (e) => {
+        const magTarget = e.target.closest(magneticSelector);
+        if (magTarget && !magTarget.contains(e.relatedTarget)) {
+            magTarget.style.setProperty('--mag-x', '0px');
+            magTarget.style.setProperty('--mag-y', '0px');
+        }
+    });
+
+    // 4. [BARU - FITUR DETAIL] Aksesibilitas keyboard (Enter/Space) untuk membuka kartu Experience & Skills
+    document.querySelectorAll('.clickable-card').forEach(card => {
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.click();
+            }
+        });
+    });
+}
+
+
+/* =========================================================================
+   BAGIAN 4: [BARU - FITUR DETAIL] SINKRONISASI BADGE KARTU EXPERIENCE & SKILLS
+   ========================================================================= */
+
+function initCardBadges() {
+    // 1. Jumlah peran pada kartu Experience
+    document.querySelectorAll('[data-exp-count]').forEach(el => {
+        const id = el.getAttribute('data-exp-count');
+        const data = experienceData[id];
+        if (!data || !Array.isArray(data.roles)) return;
+        el.innerHTML = `<i class="fa-solid fa-layer-group text-[10px]"></i> ${data.roles.length} Peran`;
+    });
+
+    // 2. Total dokumentasi foto pada kartu Experience
+    document.querySelectorAll('[data-exp-photo-count]').forEach(el => {
+        const id = el.getAttribute('data-exp-photo-count');
+        const data = experienceData[id];
+        if (!data || !Array.isArray(data.roles)) return;
+        const totalPhotos = data.roles.reduce((sum, role) => sum + (Array.isArray(role.images) ? role.images.length : 0), 0);
+        if (totalPhotos > 0) {
+            el.innerHTML = `<i class="fa-regular fa-images text-blue-500"></i> ${totalPhotos} dokumentasi & detail tiap peran`;
+        }
+    });
+
+    // 3. Badge level pada kartu Skills (mengikuti warna biru bertingkat di modal)
+    document.querySelectorAll('[data-skill-level-badge]').forEach(el => {
+        const id = el.getAttribute('data-skill-level-badge');
+        const data = skillData[id];
+        if (!data) return;
+
+        const level = data.level || 'Skill';
+        const lower = level.toLowerCase();
+        let colorClass = 'bg-slate-100 text-slate-700 border-slate-200';
+
+        if (lower === 'beginner') {
+            colorClass = 'bg-sky-50 text-sky-700 border-sky-200';
+        } else if (lower === 'intermediate') {
+            colorClass = 'bg-blue-100 text-blue-700 border-blue-200';
+        } else if (lower === 'advanced') {
+            colorClass = 'bg-blue-700 text-white border-blue-700';
+        } else if (lower === 'pro') {
+            colorClass = 'bg-gradient-to-r from-blue-900 to-cyan-600 text-white border-transparent';
+        }
+
+        el.textContent = level;
+        el.className = `skill-level-mini inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase border ${colorClass}`;
+    });
+
+    // 4. Info ringkas jumlah dokumentasi & GitHub pada kartu Skills
+    document.querySelectorAll('[data-skill-count]').forEach(el => {
+        const id = el.getAttribute('data-skill-count');
+        const data = skillData[id];
+        if (!data) return;
+
+        const docCount = Array.isArray(data.images) ? Math.min(data.images.length, 3) : 0;
+        const parts = [];
+        if (docCount > 0) parts.push(`${docCount} Dokumentasi`);
+        if (data.githubUrl) parts.push('GitHub');
+
+        if (parts.length > 0) {
+            el.innerHTML = `<i class="fa-brands fa-github text-blue-500"></i> ${parts.join(' &bull; ')}`;
+        }
+    });
+}
