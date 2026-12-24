@@ -107,8 +107,7 @@ html {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(14, 165, 233, 0.12), transparent 65%);
-    opacity: 0;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(14, 165, 233, 0.08), transparent 65%);    opacity: 0;
     transition: opacity 0.3s ease;
     pointer-events: none;
     z-index: 0;
@@ -691,4 +690,148 @@ html {
 .cursor-pointer:hover h3 {
     color: #2563eb; /* [DIUBAH] Dari ungu (#7c3aed) menjadi biru utama */
     transition: color 0.3s ease;
+}
+
+/* =========================================
+   [BARU] EFEK SPOTLIGHT BIRU GLOBAL MENGIKUTI KURSOR
+   ========================================= */
+#cursor-spotlight {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(14, 165, 233, 0.14) 0%,
+        rgba(56, 189, 248, 0.08) 35%,
+        rgba(37, 99, 235, 0.03) 55%,
+        transparent 72%
+    );
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.35s ease;
+}
+
+#cursor-spotlight.is-active {
+    opacity: 1;
+}
+
+/* Nonaktifkan pada perangkat sentuh (HP/tablet) & mode Reduce Motion */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    #cursor-spotlight {
+        display: none !important;
+    }
+}
+
+/* =========================================
+   [BARU] CINCIN & TITIK BIRU MENGIKUTI KURSOR
+   ========================================= */
+#cursor-dot,
+#cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    will-change: transform;
+}
+
+#cursor-dot.is-visible,
+#cursor-ring.is-visible {
+    opacity: 1;
+}
+
+/* Titik kecil tepat di ujung kursor (tetap terlihat di area putih maupun biru gelap) */
+#cursor-dot::before {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue-primary, #2563eb);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 10px rgba(56, 189, 248, 0.65);
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+/* Cincin tipis mengikuti dengan jeda halus */
+#cursor-ring::before {
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--blue-sky, #0ea5e9);
+    background: rgba(14, 165, 233, 0.06);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.2s ease,
+                background-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Membesar halus saat di atas tombol, link, atau kartu */
+#cursor-ring.is-hover::before {
+    border-color: var(--blue-primary, #2563eb);
+    background: rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.42);
+    transform: translate(-50%, -50%) scale(1.45);
+}
+
+#cursor-dot.is-hover::before {
+    background: var(--blue-sky, #0ea5e9);
+    transform: translate(-50%, -50%) scale(0.8);
+}
+
+/* Mengecil sejenak saat diklik */
+#cursor-ring.is-clicking::before {
+    transform: translate(-50%, -50%) scale(0.8);
+}
+
+#cursor-dot.is-clicking::before {
+    transform: translate(-50%, -50%) scale(0.65);
+}
+
+/* Sembunyikan hanya di perangkat layar sentuh murni (HP/tablet) */
+@media (hover: none) and (pointer: coarse) {
+    #cursor-dot,
+    #cursor-ring {
+        display: none !important;
+    }
+}
+
+/* =========================================
+   [DIUBAH] EKOR GRADASI PENDEK & KALEM DI BELAKANG CINCIN KURSOR
+   (Elemen #cursor-glow & animasi cursorGradientSpin dihapus)
+   ========================================= */
+#cursor-trail-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 99997;
+    opacity: 0;
+    filter: blur(4px);
+    transition: opacity 0.25s ease;
+}
+
+#cursor-trail-canvas.is-visible {
+    opacity: 1;
+}
+
+/* Sembunyikan hanya di perangkat layar sentuh murni (HP/tablet) */
+@media (hover: none) and (pointer: coarse) {
+    #cursor-trail-canvas {
+        display: none !important;
+    }
 }
